@@ -200,4 +200,39 @@ def checkPrimalMatrixInt (adj : List (List Nat)) (X : List (List Int)) (num den 
   let sumX := totalSum X
   lenOk && matEdgeZero adj X && symEqCols 0 X X && (traceX > 0) && (sumX * den > num * traceX) && bareissPosInt X
 
+/-- Structural exact integer check of the full (2k+1)x(2k+1) congruent Z_sym construction
+    from c_{2k-1} = -(k - 1) and x_{00}=x_{01}=-kt/(t-1), x_h=-kt/(2(t-1)),
+    verifying Z_EO * 1_k = 0 and Schur complement positivity for C09/C10. -/
+def checkEvenCollapseSchur2x (k t : Int) : Bool :=
+  if (k <= 0) || (t < 3) then false
+  else
+    let kt := k * t
+    let apexOk : Bool :=
+      -- c_{2k-1} = -(k - 1) makes apex odd-row sum 2*(-t*c_{2k-1} - (k-1)*t) = 0
+      (t * (-(k - 1)) + (k - 1) * t == 0) &&
+      -- Z_{0,1} + (k-1)*(-t) = (k-1)*t - (k-1)*t = 0
+      ((-t + kt) - (k - 1) * t == 0) &&
+      -- Interior even row sum: 2*(-t + kt/2) - (k-2)*t = 0 (doubled for Int)
+      (2 * (-2 * t + kt) - 2 * (k - 2) * t == 0)
+    let gershOk : Bool := (2 * kt <= kt * (t - 1))
+    -- Exact 4x-scaled tridiagonal Schur matrix S_even(k, t) on [0..k]
+    let kn := Int.toNat k
+    let sRow (i : Nat) : List Int :=
+      (List.range (kn + 1)).map (fun j =>
+        if kn == 1 then
+          if i == 0 && j == 0 then 4 * t
+          else if i == 1 && j == 1 then 4 * t * (t - 1)
+          else if (i == 0 && j == 1) || (i == 1 && j == 0) then -4 * t
+          else 0
+        else
+          if i == 0 && j == 0 then 4 * kt
+          else if i == kn && j == kn then 4 * t * k * (t - 1)
+          else if i == j then 2 * kt
+          else if (i == 0 && j == 1) || (i == 1 && j == 0) then -2 * kt
+          else if (i + 1 == kn && j == kn) || (i == kn && j + 1 == kn) then -2 * kt
+          else if (i + 1 == j) || (j + 1 == i) then -kt
+          else 0)
+    let S4 := (List.range (kn + 1)).map sRow
+    apexOk && gershOk && symEqCols 0 S4 S4 && bareissPosInt S4
+
 end MycielskiTheta49

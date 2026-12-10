@@ -202,5 +202,11 @@ theorem cert_c14_m3_k3_schrijver : checkPrimalMatrixInt [
     [1132, 1132, 1346, 0, 0, 89, 3242, 3242, 3276, 0],
     [203, 203, 203, 1425, 1425, 1425, 0, 0, 0, 1572]
   ]).all (fun row => row.all (fun v => 0 ≤ v)) = true := by decide
+theorem cert_c09_schur_k1 : checkEvenCollapseSchur2x 1 3 = true := by decide
+theorem cert_c09_schur_k2 : checkEvenCollapseSchur2x 2 3 = true := by decide
+theorem cert_c09_schur_k3 : checkEvenCollapseSchur2x 3 3 = true := by decide
+theorem cert_c09_schur_k4 : checkEvenCollapseSchur2x 4 3 = true := by decide
+theorem cert_c09_schur_k5 : checkEvenCollapseSchur2x 5 3 = true := by decide
+theorem cert_c09_schur_k6 : checkEvenCollapseSchur2x 6 3 = true := by decide
 
 end MycielskiTheta49

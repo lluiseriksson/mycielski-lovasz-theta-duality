@@ -10,9 +10,9 @@ Exact algebraic laws, exponential decay asymptotics, all-layer even collapse, an
    yielding $F_2(2) = \sqrt{5}$, $F_2(3) = 2 + \sec(\pi/9)$ ($\lambda^3 - 12\lambda + 8 = 0$), and universal rational bounds $\delta_{\mathrm{lo}}(t) < \delta < \frac{1}{(2t-1)(2t-3)}$ for all $t \ge 2$.
 3. **Algebraic-to-Exponential Layer Dichotomy:** At $t=2$, $F_r(2) = 1 + \sec\!\left(\frac{\pi}{2r+1}\right) = 2 + \Theta(r^{-2})$. For every $t > 2$, rank-1 shooting decays exponentially as $F_r(t) - t = \Theta_t(\rho(t)^r)$ with $\rho(t) = \bigl((t-1)-\sqrt{t(t-2)}\bigr)^2 = e^{-2\operatorname{arccosh}(t-1)}$, while $(r,t)=(3,3)$ solves an explicit degree-6 polynomial.
 4. **All-$k$, All-$t \ge 3$ Primal Collapse & Strict Non-Determinacy:** Despite complementary determinacy $\bar{\vartheta}(M_r(G)) = F_r(\bar{\vartheta}(G))$, primal $\vartheta(M_r(G))$ is **not** determined by $\vartheta(G)$ or even by $(\alpha, \vartheta, \vartheta', \bar{\vartheta})$:
-   - **Even-layer collapse:** $\vartheta(M_{2k}(K_t)) = \alpha(M_{2k}(K_t)) = kt$ for **all** $k \ge 1$ and $t \ge 3$ via an exact rational dual whose Schur complement $S_{\mathrm{even}}(k,t)$ is purely tridiagonal with constant $LDL^\top$ pivots $(kt,\, kt/4,\,\dots,\, kt/4,\, k(t-2))$ and an exact 4-term sum-of-squares telescoping identity.
-   - **Odd-layer Lovász lifts:** $\vartheta(M_{2k+1}(K_t)) > kt + 1 = \alpha(M_{2k+1}(K_t))$ strictly (verified on $(3,2), (3,3), (3,4), (3,5), (5,3)$).
-   - **Matched-base separation:** $K_2+K_1$ and $C_4$ share $(\alpha,\vartheta,\vartheta',\bar{\vartheta})=(2,2,2,2)$, yet $\vartheta(M_2(K_2+K_1)) \le 4 < 4.155 < \vartheta'(M_2(C_4))$.
+   - **Even-layer collapse:** $\vartheta(M_{2k}(K_t)) = \alpha(M_{2k}(K_t)) = kt$ for **all** $k \ge 1$ and $t \ge 3$ via an exact rational dual ($c_{2k-1} = -(k-1)$) whose Schur complement $S_{\mathrm{even}}(k,t)$ is purely tridiagonal with constant $LDL^\top$ pivots $(kt,\, kt/4,\,\dots,\, kt/4,\, kt(t-2))$ and an exact 4-term sum-of-squares telescoping identity.
+   - **Odd-layer Lovász lifts:** Certified strict lifts $\vartheta(M_{2k+1}(K_m)) > km + 1 = \alpha(M_{2k+1}(K_m))$ on five finite instances $(3,2), (3,3), (3,4), (3,5), (5,3)$.
+   - **Matched-base separation:** $K_2+K_1$ and $C_4$ share $(\alpha,\vartheta,\vartheta',\bar{\vartheta})=(2,2,2,2)$, yet $\vartheta(M_2(K_2+K_1)) \le 401/100 = 4.01 < 4.153938 \le 10389/2501 \le \vartheta'(M_2(C_4))$.
 
 ## Verification & Reproducibility
 

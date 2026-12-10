@@ -30,9 +30,11 @@ def bareiss_verify_frac(M) -> list[str]:
     import math
     n = len(M)
     lcm = 1
-    for row in M:
-        for v in row:
-            lcm = math.lcm(lcm, Fraction(v).denominator)
+    for i in range(n):
+        assert len(M[i]) == n
+        for j in range(n):
+            assert Fraction(M[i][j]) == Fraction(M[j][i]), f"Matrix asymmetric at ({i},{j})"
+            lcm = math.lcm(lcm, Fraction(M[i][j]).denominator)
     B = [[int(Fraction(M[i][j]) * lcm) for j in range(n)] for i in range(n)]
     prev = 1
     pivots: list[str] = []
@@ -54,6 +56,10 @@ def bareiss_verify_frac(M) -> list[str]:
 def ldlt_verify_frac(M) -> list[Fraction]:
     n = len(M)
     A = [[Fraction(M[i][j]) for j in range(n)] for i in range(n)]
+    for i in range(n):
+        assert len(A[i]) == n
+        for j in range(i + 1, n):
+            assert A[i][j] == A[j][i], f"Matrix asymmetric at ({i},{j})"
     L = [[Fraction(1) if i == j else Fraction(0) for j in range(n)] for i in range(n)]
     D: list[Fraction] = []
     for j in range(n):
@@ -234,42 +240,69 @@ def verify_all(certs_dir: Path = CERTS_DIR) -> dict:
         assert ldlt_verify_frac(Zs) == [parse_frac(s) for s in item["Zs_pivots"]]
         assert ldlt_verify_frac(Zi) == [parse_frac(s) for s in item["Zi_pivots"]]
 
-    # C09 & C10: Exact all-k all-t>=3 Schur LDLT & Gershgorin
-    def check_even_collapse_case(t_frac: Fraction, k: int, exp_s_piv=None):
+    # C09 & C10: Exact all-k all-t>=3 full Z_sym construction, Schur S_even LDLT & Gershgorin
+    def frac_div(a: Fraction, b: Fraction) -> Fraction:
+        return Fraction(a.numerator * b.denominator, a.denominator * b.numerator)
+
+    def check_even_collapse_case(t_frac: Fraction, k: int, exp_s_piv=None, exp_c_apex=None, exp_zi_piv=None):
+        r = 2 * k
         kt = k * t_frac
+        t_m1 = t_frac - 1
+        x00 = frac_div(-kt, t_m1)
+        xh = frac_div(-kt, 2 * t_m1)
+        c_apex = Fraction(-(k - 1))
+        if exp_c_apex is not None:
+            assert parse_frac(exp_c_apex) == c_apex
+        x_mat = [[Fraction(0) for _ in range(r)] for _ in range(r)]
+        x_mat[0][0] = x00
+        x_mat[0][1] = x_mat[1][0] = x00
+        for j in range(1, k):
+            x_mat[2 * j - 1][2 * j] = x_mat[2 * j][2 * j - 1] = xh
+            x_mat[2 * j][2 * j + 1] = x_mat[2 * j + 1][2 * j] = xh
+        c_vec = [Fraction(1)] * (r - 1) + [c_apex]
+        Z_full = [[Fraction(0) for _ in range(r + 1)] for _ in range(r + 1)]
+        for i in range(r):
+            for j in range(r):
+                Z_full[i][j] = (kt if i == j else Fraction(0)) - (t_frac + t_m1 * x_mat[i][j])
+            Z_full[i][r] = Z_full[r][i] = -t_frac * c_vec[i]
+        Z_full[r][r] = t_frac * (kt - 1)
+        O_idx = [2 * j - 1 for j in range(1, k + 1)]
+        E_idx = [2 * j for j in range(k)] + [r]
+        for a, ia in enumerate(O_idx):
+            for b, ib in enumerate(O_idx):
+                assert Z_full[ia][ib] == (kt if a == b else Fraction(0)) - t_frac
+        for ia in E_idx:
+            assert sum(Z_full[ia][io] for io in O_idx) == 0
         S_ev = [[Fraction(0) for _ in range(k + 1)] for _ in range(k + 1)]
-        S_ev[0][0] = kt
-        if k == 1:
-            S_ev[0][1] = S_ev[1][0] = -t_frac
-            S_ev[1][1] = t_frac * (t_frac - 1)
-        else:
-            S_ev[0][1] = S_ev[1][0] = Fraction(-kt.numerator, 2 * kt.denominator)
-            for j in range(1, k):
-                S_ev[j][j] = Fraction(kt.numerator, 2 * kt.denominator)
-                if j + 1 < k:
-                    val = Fraction(-kt.numerator, 4 * kt.denominator)
-                    S_ev[j][j + 1] = S_ev[j + 1][j] = val
-            S_ev[k - 1][k] = S_ev[k][k - 1] = Fraction(-kt.numerator, 2 * kt.denominator)
-            S_ev[k][k] = t_frac * k * (t_frac - 1)
+        for a, ia in enumerate(E_idx):
+            for b, ib in enumerate(E_idx):
+                dot_eo = sum(Z_full[ia][io] * Z_full[ib][io] for io in O_idx)
+                S_ev[a][b] = Z_full[ia][ib] - frac_div(dot_eo, kt)
         piv_s = ldlt_verify_frac(S_ev)
         if exp_s_piv is not None:
             assert piv_s == [parse_frac(s) for s in exp_s_piv]
-        # Verify constant pivot formula: d_0 = kt, d_{1..k-1} = kt/4, d_k = t*k*(t-2)
         assert piv_s[0] == kt
         for j in range(1, k):
             assert piv_s[j] == Fraction(kt.numerator, 4 * kt.denominator)
         assert piv_s[k] == t_frac * k * (t_frac - 2)
-        # Verify Gershgorin bound 2*kt/(t-1) <= kt
-        t_m1 = t_frac - 1
-        assert Fraction(2 * kt.numerator * t_m1.denominator, kt.denominator * t_m1.numerator) <= kt
+        Zi = [[(kt if i == j else Fraction(0)) + x_mat[i][j] for j in range(r)] for i in range(r)]
+        piv_i = ldlt_verify_frac(Zi)
+        if exp_zi_piv is not None:
+            assert piv_i == [parse_frac(s) for s in exp_zi_piv]
+        assert frac_div(2 * kt, t_m1) <= kt
 
     c09 = load("C09_even_collapse_k1_to_k6_t3.json")
     for item in c09["cases"]:
-        check_even_collapse_case(parse_frac(item["t"]), item["k"], item["S_even_pivots"])
+        check_even_collapse_case(
+            parse_frac(item["t"]), item["k"], item["S_even_pivots"],
+            item.get("c_apex"), item.get("Zi_pivots"),
+        )
 
     c10 = load("C10_even_collapse_all_t.json")
     for item in c10["cases"]:
-        check_even_collapse_case(parse_frac(item["t"]), item["k"], item["S_even_pivots"])
+        check_even_collapse_case(
+            parse_frac(item["t"]), item["k"], item["S_even_pivots"], item.get("c_apex")
+        )
 
     # C11
     c11 = load("C11_critical_tc_thresholds.json")

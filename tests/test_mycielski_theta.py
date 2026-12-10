@@ -113,9 +113,12 @@ def test_c07_exp_decay_t3(r_val):
     items = [x for x in c07["cases"] if x["r"] == r_val]
     assert len(items) == 1
     item = items[0]
-    Zs, Zi = vmt.build_congruence_comp_mats(Fraction(3), r_val, item["params"], vmt.parse_frac(item["lam_hi"]))
+    lhi = vmt.parse_frac(item["lam_hi"])
+    Zs, Zi = vmt.build_congruence_comp_mats(Fraction(3), r_val, item["params"], lhi)
     assert len(vmt.ldlt_verify_frac(Zs)) == r_val + 1
     assert len(vmt.ldlt_verify_frac(Zi)) == r_val
+    if r_val == 8:
+        assert lhi - Fraction(3) < Fraction(1, 10**6)
 
 
 @pytest.mark.parametrize("t_str", ["4", "5", "6"])
@@ -132,6 +135,7 @@ def test_c08_exp_decay_t4_to_t6(t_str):
 def test_c09_even_collapse_t3(k_val):
     c09 = load_cert("C09_even_collapse_k1_to_k6_t3.json")
     item = [x for x in c09["cases"] if x["k"] == k_val][0]
+    assert vmt.parse_frac(item["c_apex"]) == Fraction(-(k_val - 1))
     piv = [vmt.parse_frac(s) for s in item["S_even_pivots"]]
     assert piv[0] == 3 * k_val
     for j in range(1, k_val):

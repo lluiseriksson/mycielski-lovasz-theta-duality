@@ -504,15 +504,19 @@ def main():
     for r in range(2, 9):
         lam_ex = solve_Fr(3, r)
         _, xr, spr = solve_comp_sdp_float(3.0, r)
-        max_den = 10000 if r >= 6 else 50000
-        lam_hi = Fraction(round((float(lam_ex) + 5e-4) * 10000), 10000)
+        max_den = 10**(r + 5)
+        excess_ex = lam_ex - 3
+        step_frac = Fraction(1, 10**(r + 2))
+        lam_hi = Fraction(mp.nstr(lam_ex + excess_ex * mp.mpf("0.05"), 18)).limit_denominator(10**(r + 4))
+        if lam_hi <= Fraction(3):
+            lam_hi = Fraction(3) + step_frac
         par, Zs, Zi = build_congruence_scaled_comp_frac(Fraction(3), r, xr, spr, lam_hi, max_den=max_den)
         oks, ps = ldlt_pos_frac(Zs); oki, pi = ldlt_pos_frac(Zi)
         while not (oks and oki):
-            lam_hi += Fraction(1, 2000)
+            lam_hi += step_frac
             par, Zs, Zi = build_congruence_scaled_comp_frac(Fraction(3), r, xr, spr, lam_hi, max_den=max_den)
             oks, ps = ldlt_pos_frac(Zs); oki, pi = ldlt_pos_frac(Zi)
-        print(f"  C07 r={r} ok: lam_hi={lam_hi}", flush=True)
+        print(f"  C07 r={r} ok: lam_hi={lam_hi} (excess={float(lam_hi - 3):.3e})", flush=True)
         c07_cases.append({
             "r": r, "t": "3", "lam_hi": frac_str(lam_hi),
             "exact_lam_14d": mp.nstr(lam_ex, 16),
@@ -529,12 +533,16 @@ def main():
         for r in range(2, 7):
             lam_ex = solve_Fr(tv, r)
             _, xr, spr = solve_comp_sdp_float(float(tv), r)
-            max_den = 20000 if r >= 5 else 50000
-            lam_hi = Fraction(round((float(lam_ex) + 5e-4) * 10000), 10000)
+            max_den = 10**(r + 5)
+            excess_ex = lam_ex - tv
+            step_frac = Fraction(1, 10**(r + 3))
+            lam_hi = Fraction(mp.nstr(lam_ex + excess_ex * mp.mpf("0.05"), 18)).limit_denominator(10**(r + 4))
+            if lam_hi <= Fraction(tv):
+                lam_hi = Fraction(tv) + step_frac
             par, Zs, Zi = build_congruence_scaled_comp_frac(Fraction(tv), r, xr, spr, lam_hi, max_den=max_den)
             oks, ps = ldlt_pos_frac(Zs); oki, pi = ldlt_pos_frac(Zi)
             while not (oks and oki):
-                lam_hi += Fraction(1, 2000)
+                lam_hi += step_frac
                 par, Zs, Zi = build_congruence_scaled_comp_frac(Fraction(tv), r, xr, spr, lam_hi, max_den=max_den)
                 oks, ps = ldlt_pos_frac(Zs); oki, pi = ldlt_pos_frac(Zi)
             c08_cases.append({
@@ -546,45 +554,52 @@ def main():
         "id": "C08", "title": "Exponential decay rational LDLT SDP certificates for F_r(t), t=4..6, r=2..6", "cases": c08_cases,
     })
 
-    # --- Helper to construct congruence-scaled even-collapse S_even + Mi for ANY (k, t) ---
+    # --- Helper to construct full congruent Z_sym, Schur S_even, and Z_irrep for ANY (k, t) ---
     def build_even_collapse_frac(t_frac: Fraction, k: int):
         r = 2 * k
         kt = k * t_frac
-        # Build S_even scaled by diag(1,...,1, sqrt(t)) -> exact rational (k+1)x(k+1) tridiagonal matrix!
-        # Let's build full Zs_scaled = D(kt*I_{r+1} - Ms)D directly to verify full (r+1)x(r+1) AND Schur S_even!
-        # Note: Zs_scaled is singular on 1_odd (1 zero eigenvalue by design), while S_even_scaled is STRICTLY PD!
-        S_ev = [[Fraction(0) for _ in range(k + 1)] for _ in range(k + 1)]
-        S_ev[0][0] = kt
-        if k == 1:
-            S_ev[0][1] = S_ev[1][0] = -t_frac
-            S_ev[1][1] = t_frac * (t_frac - 1)
-        else:
-            S_ev[0][1] = S_ev[1][0] = -kt / 2
-            for j in range(1, k):
-                S_ev[j][j] = kt / 2
-                if j + 1 < k:
-                    S_ev[j][j + 1] = S_ev[j + 1][j] = -kt / 4
-            S_ev[k - 1][k] = S_ev[k][k - 1] = -kt / 2
-            S_ev[k][k] = t_frac * k * (t_frac - 1)
-        # Verify Mi via Gershgorin row sums
         x00 = -kt / (t_frac - 1); x01 = -kt / (t_frac - 1)
         xh = -kt / (2 * (t_frac - 1))
-        Mi = [[Fraction(0) for _ in range(r)] for _ in range(r)]
-        Mi[0][0] = -x00
-        Mi[0][1] = Mi[1][0] = -x01
+        c_apex = Fraction(-(k - 1))
+        # Build full (r+1)x(r+1) congruent Z_sym directly from (x, c):
+        x_mat = [[Fraction(0) for _ in range(r)] for _ in range(r)]
+        x_mat[0][0] = x00
+        x_mat[0][1] = x_mat[1][0] = x01
         for j in range(1, k):
-            Mi[2*j - 1][2*j] = Mi[2*j][2*j - 1] = -xh
-            Mi[2*j][2*j + 1] = Mi[2*j + 1][2*j] = -xh
+            x_mat[2*j - 1][2*j] = x_mat[2*j][2*j - 1] = xh
+            x_mat[2*j][2*j + 1] = x_mat[2*j + 1][2*j] = xh
+        c_vec = [Fraction(1)] * (r - 1) + [c_apex]
+        Z_full = [[Fraction(0) for _ in range(r + 1)] for _ in range(r + 1)]
+        for i in range(r):
+            for j in range(r):
+                Z_full[i][j] = (kt if i == j else Fraction(0)) - (t_frac + (t_frac - 1) * x_mat[i][j])
+            Z_full[i][r] = Z_full[r][i] = -t_frac * c_vec[i]
+        Z_full[r][r] = t_frac * (kt - 1)
+        O_idx = [2*j - 1 for j in range(1, k + 1)]
+        E_idx = [2*j for j in range(k)] + [r]
+        for row_idx in E_idx:
+            assert sum(Z_full[row_idx][col_idx] for col_idx in O_idx) == 0
+        S_ev = [[Fraction(0) for _ in range(k + 1)] for _ in range(k + 1)]
+        for a, ia in enumerate(E_idx):
+            for b, ib in enumerate(E_idx):
+                dot_eo = sum(Z_full[ia][io] * Z_full[ib][io] for io in O_idx)
+                S_ev[a][b] = Z_full[ia][ib] - dot_eo / kt
+        # Verify Mi via Gershgorin row sums
+        Mi = [[-x_mat[i][j] for j in range(r)] for i in range(r)]
         Zi = [[(kt if i == j else Fraction(0)) - Mi[i][j] for j in range(r)] for i in range(r)]
-        return S_ev, Zi, kt
+        return S_ev, Zi, kt, x00, x01, xh, c_apex
 
     # --- C09: k=1..6 at t=3 exact LDLT of S_even_scaled and Zi ---
     c09_cases = []
     for k in range(1, 7):
-        S_ev, Zi, kt = build_even_collapse_frac(Fraction(3), k)
+        S_ev, Zi, kt, x00, x01, xh, c_apex = build_even_collapse_frac(Fraction(3), k)
         oks, ps = ldlt_pos_frac(S_ev); oki, pi = ldlt_pos_frac(Zi)
         assert oks and oki, (k, ps, pi)
-        c09_cases.append({"k": k, "r": 2*k, "t": "3", "kt": frac_str(kt), "S_even_pivots": ps, "Zi_pivots": pi})
+        c09_cases.append({
+            "k": k, "r": 2*k, "t": "3", "kt": frac_str(kt),
+            "x00": frac_str(x00), "x01": frac_str(x01), "x_half": frac_str(xh), "c_apex": frac_str(c_apex),
+            "S_even_pivots": ps, "Zi_pivots": pi,
+        })
     write_cert("C09_even_collapse_k1_to_k6_t3.json", {
         "id": "C09", "title": "Exact rational LDLT pivots for theta(M_{2k}(K_3)) = 3k, k=1..6", "cases": c09_cases,
     })
@@ -593,10 +608,14 @@ def main():
     c10_cases = []
     for tv in [3, 4, 5, 6, 8, 10]:
         for k in range(1, 6):
-            S_ev, Zi, kt = build_even_collapse_frac(Fraction(tv), k)
+            S_ev, Zi, kt, x00, x01, xh, c_apex = build_even_collapse_frac(Fraction(tv), k)
             oks, ps = ldlt_pos_frac(S_ev); oki, pi = ldlt_pos_frac(Zi)
             assert oks and oki
-            c10_cases.append({"k": k, "r": 2*k, "t": str(tv), "kt": frac_str(kt), "S_even_pivots": ps})
+            c10_cases.append({
+                "k": k, "r": 2*k, "t": str(tv), "kt": frac_str(kt),
+                "c_apex": frac_str(c_apex),
+                "S_even_pivots": ps,
+            })
     write_cert("C10_even_collapse_all_t.json", {
         "id": "C10", "title": "Exact rational all-k all-t>=3 LDLT certificates for theta(M_{2k}(K_t)) = kt", "cases": c10_cases,
     })
@@ -836,7 +855,7 @@ def main():
     assert sum_c4 / tr_c4 > Fraction(4145, 1000)
     write_cert("C13_primal_schrijver_separation.json", {
         "id": "C13",
-        "title": "Same-(alpha=theta=theta'=theta_bar=2) separation: M_2(K2+K1) <= 4.01 vs theta'(M_2(C_4)) > 4.155",
+        "title": "Same-(alpha=theta=theta'=theta_bar=2) separation: M_2(K2+K1) <= 401/100 vs theta'(M_2(C_4)) > 415/100",
         "M2_K2K1_dual_B": [[frac_str(v) for v in row] for row in Bf_k2k1],
         "M2_K2K1_lam_hi": frac_str(lam_k2k1_hi),
         "M2_K2K1_pivots": piv_k2,
@@ -855,7 +874,7 @@ def main():
     assert all(Xf_33[i][j] >= 0 for i in range(10) for j in range(10))
     assert sum_33 / tr_33 > Fraction(4100, 1000)
     write_cert("C14_schrijver_M3_K3.json", {
-        "id": "C14", "title": "Exact Schrijver theta'(M_3(K_3)) > 4109/1000 entrywise-nonnegative PSD certificate",
+        "id": "C14", "title": "Exact Schrijver theta'(M_3(K_3)) > 41/10 entrywise-nonnegative PSD certificate",
         "M3_K3_schrijver_X": [[frac_str(v) for v in row] for row in Xf_33],
         "ratio": frac_str(sum_33 / tr_33),
         "pivots": piv_33,

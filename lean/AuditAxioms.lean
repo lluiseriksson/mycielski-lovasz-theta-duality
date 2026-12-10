@@ -1,12 +1,15 @@
 import MycielskiTheta49
 
 #print axioms MycielskiTheta49.even_collapse_sos_nonneg
+#print axioms MycielskiTheta49.even_collapse_matrix_eq_sos_k1
+#print axioms MycielskiTheta49.even_collapse_matrix_nonneg_k1
 #print axioms MycielskiTheta49.even_collapse_matrix_eq_sos
 #print axioms MycielskiTheta49.even_collapse_matrix_nonneg
 #print axioms MycielskiTheta49.even_collapse_gershgorin_all_t
 #print axioms MycielskiTheta49.sylvester2Pos_sound
 #print axioms MycielskiTheta49.p2_shift_eq_q2_int
 #print axioms MycielskiTheta49.q2_upper_bound_pos_hom
+#print axioms MycielskiTheta49.q2_lower_bound_neg_hom
 #print axioms MycielskiTheta49.quad12_pos
 #print axioms MycielskiTheta49.cert_c01_cubic_t2
 #print axioms MycielskiTheta49.cert_c01_cubic_t3
@@ -29,3 +32,9 @@ import MycielskiTheta49
 #print axioms MycielskiTheta49.cert_c12_m3_k5
 #print axioms MycielskiTheta49.cert_c13_m2_c4_schrijver
 #print axioms MycielskiTheta49.cert_c14_m3_k3_schrijver
+#print axioms MycielskiTheta49.cert_c09_schur_k1
+#print axioms MycielskiTheta49.cert_c09_schur_k2
+#print axioms MycielskiTheta49.cert_c09_schur_k3
+#print axioms MycielskiTheta49.cert_c09_schur_k4
+#print axioms MycielskiTheta49.cert_c09_schur_k5
+#print axioms MycielskiTheta49.cert_c09_schur_k6

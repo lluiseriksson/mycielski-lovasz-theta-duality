@@ -1,11 +1,11 @@
 /-
   MycielskiTheta49/Theorems.lean
-  Init-only Lean 4.36.0 proofs (0 sorry, 0 Classical.choice, 0 Mathlib) for Breakthrough #49:
+  Init-only Lean 4.36.0 proofs (0 sorry, 0 Mathlib) for Breakthrough #49:
   1. Exact cubic shift identity P_2(t + d, t) = Q_2(d, t) over Z
   2. Universal all-t >= 2 rational upper bound Q_2(delta_hi, t) > 0
-  3. Universal all-t >= 2 rational lower bound Q_2(delta_lo, t) < 0 (via quad12_pos)
+  3. Universal all-t >= 2 rational lower bound Q_2(delta_lo, t) < 0 (via quad12_pos + q2_lower_bound_neg_hom)
   4. All-k, all-t >= 3 Gershgorin bound 2*k*t <= k*t*(t - 1)
-  5. Exact all-k, all-t >= 2 tridiagonal SOS telescoping identity for S_even(k, t) >= 0
+  5. Exact all-k (k = 1 and k >= 2), all-t >= 2 tridiagonal SOS telescoping identity for S_even(k, t) >= 0
   6. Soundness of 2x2 Sylvester positivity criterion over Z
 -/
 import MycielskiTheta49.Defs
@@ -426,5 +426,160 @@ theorem quad12_pos (tNum tDen : Int) (htDen : 0 < tDen) :
     rw [hid]
     exact Int.add_pos_of_nonneg_of_pos h1 h2
   exact pos_of_mul_pos_left (by omega : (0 : Int) < 3) h3p
+
+/-- Exact k = 1 algebraic equivalence between matrix form quadFormEven4Matrix and SOS form quadFormEven4. -/
+theorem even_collapse_matrix_eq_sos_k1 (t v0 vApex : Int) :
+    quadFormEven4Matrix 1 t [v0] vApex = quadFormEven4 1 t [v0] vApex := by
+  simp only [quadFormEven4Matrix, quadFormEven4]
+  rw [Int.mul_assoc (4 * t) (v0 - vApex) (v0 - vApex), sq_sub_expand]
+  have h2 : 4 * t * (v0 * v0 - 2 * (v0 * vApex) + vApex * vApex) =
+      4 * t * v0 * v0 - 8 * t * v0 * vApex + 4 * t * vApex * vApex := by
+    simp only [Int.mul_add, Int.mul_sub, Int.mul_assoc]
+    have hm1 : 4 * (t * (2 * (v0 * vApex))) = 8 * (t * (v0 * vApex)) := by
+      rw [Int.mul_left_comm t 2 (v0 * vApex), ← Int.mul_assoc 4 2]
+      rfl
+    omega
+  have ht : t - 1 = 1 + (t - 2) := by omega
+  have h3 : 4 * t * (t - 1) * vApex * vApex =
+      4 * t * vApex * vApex + 4 * t * (t - 2) * vApex * vApex := by
+    calc 4 * t * (t - 1) * vApex * vApex
+        = 4 * t * (1 + (t - 2)) * vApex * vApex := by rw [ht]
+      _ = (4 * t * 1 + 4 * t * (t - 2)) * vApex * vApex := by rw [Int.mul_add (4 * t)]
+      _ = (4 * t * 1 * vApex + 4 * t * (t - 2) * vApex) * vApex := by rw [Int.add_mul]
+      _ = 4 * t * 1 * vApex * vApex + 4 * t * (t - 2) * vApex * vApex := by rw [Int.add_mul]
+      _ = 4 * t * vApex * vApex + 4 * t * (t - 2) * vApex * vApex := by rw [Int.mul_one]
+  rw [h2, h3]; omega
+
+/-- Universal k = 1 non-negativity of matrix form quadFormEven4Matrix 1 t [v0] vApex for all t >= 2. -/
+theorem even_collapse_matrix_nonneg_k1 (t v0 vApex : Int) (ht : 2 ≤ t) :
+    0 ≤ quadFormEven4Matrix 1 t [v0] vApex := by
+  rw [even_collapse_matrix_eq_sos_k1]
+  exact even_collapse_sos_nonneg 1 t [v0] vApex (by omega) ht
+
+/-- Universal all-t >= 2 rational lower bound: Q_2(delta_lo, t) < 0 for every rational t = n / q >= 2. -/
+theorem q2_lower_bound_neg_hom (n q : Int) (hq : 0 < q) (ht : 2 * q ≤ n) :
+    let aN := 4 * n - 3 * q
+    let dN := (2 * n - q) * (2 * n - 3 * q)
+    let DN := dN * dN + aN * (q * q * q)
+    q2Hom (dN * q * q) DN n q < 0 := by
+  intro aN dN DN
+  have ha : 0 < aN := by dsimp [aN]; omega
+  have hd1 : 0 < 2 * n - q := by omega
+  have hd2 : 0 < 2 * n - 3 * q := by omega
+  have hd : 0 < dN := Int.mul_pos hd1 hd2
+  have hq3 : 0 < q * q * q := Int.mul_pos (Int.mul_pos hq hq) hq
+  have hD_pos : 0 < DN := by
+    have h1 : 0 < dN * dN := Int.mul_pos hd hd
+    have h2 : 0 < aN * (q * q * q) := Int.mul_pos ha hq3
+    dsimp [DN]; omega
+  -- Exact polynomial identity: dN - aN^2 = -(12 n^2 - 16 n q + 6 q^2)
+  have hdsub : dN - aN * aN = -(12 * n * n - 16 * n * q + 6 * q * q) := by
+    have hd_exp : dN = 4 * (n * n) - 8 * (n * q) + 3 * (q * q) := by
+      dsimp [dN]
+      rw [Int.sub_mul, Int.mul_sub, Int.mul_sub]
+      have h1 : (2 * n) * (2 * n) = 4 * (n * n) := by
+        rw [Int.mul_assoc 2 n (2 * n), Int.mul_left_comm n 2 n, ← Int.mul_assoc 2 2]; rfl
+      have h2 : (2 * n) * (3 * q) = 6 * (n * q) := by
+        rw [Int.mul_assoc 2 n (3 * q), Int.mul_left_comm n 3 q, ← Int.mul_assoc 2 3]; rfl
+      have h3 : q * (2 * n) = 2 * (n * q) := by
+        rw [Int.mul_left_comm q 2 n, Int.mul_comm q n]
+      have h4 : q * (3 * q) = 3 * (q * q) := by
+        rw [Int.mul_left_comm q 3 q]
+      rw [h1, h2, h3, h4]; omega
+    have ha_exp : aN * aN = 16 * (n * n) - 24 * (n * q) + 9 * (q * q) := by
+      dsimp [aN]; rw [sq_sub_expand]
+      have h1 : (4 * n) * (4 * n) = 16 * (n * n) := by
+        rw [Int.mul_assoc 4 n (4 * n), Int.mul_left_comm n 4 n, ← Int.mul_assoc 4 4]; rfl
+      have h2 : 2 * ((4 * n) * (3 * q)) = 24 * (n * q) := by
+        calc 2 * ((4 * n) * (3 * q)) = (2 * (4 * 3)) * (n * q) := by ac_rfl
+          _ = 24 * (n * q) := rfl
+      have h3 : (3 * q) * (3 * q) = 9 * (q * q) := by
+        rw [Int.mul_assoc 3 q (3 * q), Int.mul_left_comm q 3 q, ← Int.mul_assoc 3 3]; rfl
+      rw [h1, h2, h3]
+    have hm1 : 12 * n * n = 12 * (n * n) := Int.mul_assoc _ _ _
+    have hm2 : 16 * n * q = 16 * (n * q) := Int.mul_assoc _ _ _
+    have hm3 : 6 * q * q = 6 * (q * q) := Int.mul_assoc _ _ _
+    rw [hd_exp, ha_exp, hm1, hm2, hm3]; omega
+  -- Telescope DN = dN^2 + aN * q^3 cleanly!
+  let dNum := dN * q * q
+  let q2 := q * q
+  let q3 := q2 * q
+  let q5 := q3 * q2
+  let q8 := q5 * q3
+  let S := dN * dN
+  let A := aN * q3
+  have hDiff : S - DN = -A := by dsimp [S, A, DN, q3, q2]; omega
+  have hQuad := quad12_pos n q hq
+  have hT1 : dNum * dNum * dNum * q2 = q8 * (dN * S) := by
+    dsimp [dNum, S, q8, q5, q3, q2]; ac_rfl
+  have hT2 : aN * dNum * dNum * DN * q = q5 * (aN * (S * DN)) := by
+    dsimp [dNum, S, q5, q3, q2]; ac_rfl
+  have hT3 : dN * dNum * DN * DN = q2 * (S * (DN * DN)) := by
+    dsimp [dNum, S, q2]; ac_rfl
+  have hT4 : DN * DN * DN * q2 = q2 * (DN * (DN * DN)) := by
+    dsimp [q2]; ac_rfl
+  have h34 : q2 * (S * (DN * DN)) - q2 * (DN * (DN * DN)) = -(q5 * (aN * (DN * DN))) := by
+    calc q2 * (S * (DN * DN)) - q2 * (DN * (DN * DN))
+        = q2 * (S * (DN * DN) - DN * (DN * DN)) := (Int.mul_sub q2 _ _).symm
+      _ = q2 * ((S - DN) * (DN * DN)) := by rw [Int.sub_mul S DN (DN * DN)]
+      _ = q2 * ((-A) * (DN * DN)) := by rw [hDiff]
+      _ = -(q2 * (A * (DN * DN))) := by rw [Int.neg_mul, Int.mul_neg]
+      _ = -(q5 * (aN * (DN * DN))) := by dsimp [A, q5, q3, q2]; ac_rfl
+  have h234 : q5 * (aN * (S * DN)) - q5 * (aN * (DN * DN)) = -(q8 * (aN * aN * DN)) := by
+    calc q5 * (aN * (S * DN)) - q5 * (aN * (DN * DN))
+        = (q5 * aN) * (S * DN) - (q5 * aN) * (DN * DN) := by
+            rw [← Int.mul_assoc q5 aN (S * DN), ← Int.mul_assoc q5 aN (DN * DN)]
+      _ = (q5 * aN) * (S * DN - DN * DN) := (Int.mul_sub (q5 * aN) (S * DN) (DN * DN)).symm
+      _ = (q5 * aN) * ((S - DN) * DN) := by rw [Int.sub_mul S DN DN]
+      _ = (q5 * aN) * ((-A) * DN) := by rw [hDiff]
+      _ = -(q5 * aN * (A * DN)) := by rw [Int.neg_mul, Int.mul_neg]
+      _ = -(q8 * (aN * aN * DN)) := by dsimp [A, q8, q5, q3, q2]; ac_rfl
+  have h1234 : q8 * (dN * S) - q8 * (aN * aN * DN) =
+      -(q8 * ((12 * n * n - 16 * n * q + 6 * q * q) * S + aN * aN * aN * q3)) := by
+    have hDN : DN = S + A := rfl
+    have hfin : dN * S - aN * aN * (S + A) =
+        -((12 * n * n - 16 * n * q + 6 * q * q) * S + aN * aN * aN * q3) := by
+      rw [Int.mul_add (aN * aN) S A]
+      have hds : dN * S - aN * aN * S = -((12 * n * n - 16 * n * q + 6 * q * q) * S) := by
+        rw [← Int.sub_mul, hdsub, Int.neg_mul]
+      have hA : aN * aN * A = aN * aN * aN * q3 := by dsimp [A]; ac_rfl
+      rw [← Int.sub_sub, hds, hA]
+      omega
+    calc q8 * (dN * S) - q8 * (aN * aN * DN)
+        = q8 * (dN * S - aN * aN * DN) := (Int.mul_sub q8 _ _).symm
+      _ = q8 * (dN * S - aN * aN * (S + A)) := by rw [hDN]
+      _ = q8 * (-((12 * n * n - 16 * n * q + 6 * q * q) * S + aN * aN * aN * q3)) := by rw [hfin]
+      _ = -(q8 * ((12 * n * n - 16 * n * q + 6 * q * q) * S + aN * aN * aN * q3)) := Int.mul_neg _ _
+  have hq2_eq : q2Hom dNum DN n q =
+      -(q8 * ((12 * n * n - 16 * n * q + 6 * q * q) * S + aN * aN * aN * q3)) := by
+    have ha43 : 4 * n - 3 * q = aN := rfl
+    have hd_eq : (2 * n - q) * (2 * n - 3 * q) = dN := rfl
+    have hq2d : q * q = q2 := rfl
+    simp only [q2Hom]
+    rw [ha43, hd_eq]
+    have hm1 : dNum * dNum * dNum * q * q = q8 * (dN * S) := by
+      calc dNum * dNum * dNum * q * q = dNum * dNum * dNum * (q * q) := Int.mul_assoc _ _ _
+        _ = dNum * dNum * dNum * q2 := rfl
+        _ = q8 * (dN * S) := hT1
+    have hm2 : aN * dNum * dNum * DN * q = q5 * (aN * (S * DN)) := hT2
+    have hm3 : dN * dNum * DN * DN = q2 * (S * (DN * DN)) := hT3
+    have hm4 : DN * DN * DN * q * q = q2 * (DN * (DN * DN)) := by
+      calc DN * DN * DN * q * q = DN * DN * DN * (q * q) := Int.mul_assoc _ _ _
+        _ = q2 * (DN * (DN * DN)) := hT4
+    rw [hm1, hm2, hm3, hm4]
+    rw [Int.add_sub_assoc, h34, ← Int.sub_eq_add_neg, Int.add_sub_assoc, h234, ← Int.sub_eq_add_neg, h1234]
+  have hS_nn : 0 ≤ S := int_sq_nonneg dN
+  have hP1 : 0 ≤ (12 * n * n - 16 * n * q + 6 * q * q) * S := Int.mul_nonneg (Int.le_of_lt hQuad) hS_nn
+  have hP2 : 0 < aN * aN * aN * q3 := Int.mul_pos (Int.mul_pos (Int.mul_pos ha ha) ha) hq3
+  have hSum : 0 < (12 * n * n - 16 * n * q + 6 * q * q) * S + aN * aN * aN * q3 :=
+    Int.add_pos_of_nonneg_of_pos hP1 hP2
+  have hq8p : 0 < q8 := by
+    have hq2p : 0 < q2 := Int.mul_pos hq hq
+    have hq5p : 0 < q5 := Int.mul_pos hq3 hq2p
+    exact Int.mul_pos hq5p hq3
+  have hPos : 0 < q8 * ((12 * n * n - 16 * n * q + 6 * q * q) * S + aN * aN * aN * q3) :=
+    Int.mul_pos hq8p hSum
+  rw [hq2_eq]
+  omega
 
 end MycielskiTheta49

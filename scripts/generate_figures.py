@@ -227,17 +227,17 @@ def make_fig1():
         rho = ((t_val - 1.0) - math.sqrt(t_val * (t_val - 2.0))) ** 2
         ax2.semilogy(rs, vals, "s-", color=col, lw=1.9, ms=5, label=rf"$t={t_val:g}$ ($\rho={rho:.4f}$)")
 
-    # Overlay C07 SDP certs for t=3
+    # Overlay C07 SDP certs for t=3 (true rational LDL^T bounds without plateau)
     r_c07 = [x["r"] for x in c07["cases"]]
-    d_c07 = [max(pf(x["lam_hi"]) - 3.0, 1e-4) for x in c07["cases"]]
-    ax2.scatter(r_c07, d_c07, marker="^", s=46, color="#064e3b", zorder=6, label=r"$t=3$ SDP rational bounds (C07, step $5\times 10^{-4}$)")
+    d_c07 = [pf(x["lam_hi"]) - 3.0 for x in c07["cases"]]
+    ax2.scatter(r_c07, d_c07, marker="^", s=52, color="#064e3b", zorder=6, label=r"$t=3$ SDP LDL$^T$ rational certs (C07)")
 
     ax2.set_xlabel(r"Generalized Mycielski layer depth $r$")
     ax2.set_ylabel(r"Layer excess $F_r(t) - t$ (log scale)")
     ax2.set_title(r"(b) Critical Algebraic Decay ($t=2$) vs. Exponential Decay ($t>2$)")
     ax2.set_xlim(0.8, 8.2)
-    ax2.set_ylim(2e-8, 1.4)
-    ax2.legend(loc="lower left", fontsize=7.9, frameon=True, ncol=1)
+    ax2.set_ylim(2e-10, 1.5)
+    ax2.legend(loc="lower left", fontsize=7.8, frameon=True, ncol=1)
 
     fig.tight_layout(pad=1.3)
     fig.savefig(FIGS / "fig1_complementary_cubic_and_decay.png", dpi=300)
@@ -302,7 +302,7 @@ def make_fig2():
     ax2.set_ylabel(r"Excess above independence bound $\vartheta(M_{2k}(K_t)) - kt$")
     ax2.set_title(r"(b) Critical Even-Layer Collapse Thresholds $t_c(2k) \approx 2.414$–$2.451$")
     ax2.set_xlim(1.98, 3.22)
-    ax2.set_ylim(-0.02, 0.36)
+    ax2.set_ylim(-0.02, 0.44)
     ax2.legend(loc="upper right", fontsize=8.2, frameon=True)
 
     fig.tight_layout(pad=1.3)
@@ -322,7 +322,7 @@ def make_fig3():
     labels = [
         r"$G=K_2+K_1$" + "\n" + r"$(\alpha,\vartheta,\vartheta',\bar{\vartheta})=(2,2,2,2)$",
         r"$G=C_4$" + "\n" + r"$(\alpha,\vartheta,\vartheta',\bar{\vartheta})=(2,2,2,2)$",
-        r"$G=K_3$" + "\n" + r"$\vartheta(M_3(K_3))$",
+        r"$G=K_3$" + "\n" + r"$\bar{\vartheta}$ vs. $\vartheta'(M_3(K_3))$",
     ]
     complementary_vals = [math.sqrt(5), math.sqrt(5), 2.0 + 1.0 / math.cos(math.pi / 13.0)]  # M_3(K_3) complementary F_3(3)=3.0052
     # Wait: use exact F_3(3) ~ 3.005166 from C05!
@@ -342,12 +342,14 @@ def make_fig3():
     for rect in b1:
         ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.06, f"{rect.get_height():.3f}", ha="center", va="bottom", fontsize=8.5)
     for idx, rect in enumerate(b2):
-        lbl_top = f"≤{rect.get_height():.3f}" if idx == 0 else f">{rect.get_height():.3f}"
+        v_fl3 = math.floor(rect.get_height() * 1000.0) / 1000.0
+        lbl_top = f"≤{rect.get_height():.3f}" if idx == 0 else f">{v_fl3:.3f}"
         ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.06, lbl_top, ha="center", va="bottom", fontsize=8.5, fontweight="bold")
 
+    gap_fl3 = math.floor((primal_vals[1] - primal_vals[0]) * 1000.0) / 1000.0
     ax1.annotate("Invariant under\n" + r"$\bar{\vartheta}(G)=2$", xy=(0.5, 2.30), xytext=(0.45, 3.15),
                  arrowprops=dict(arrowstyle="<->", color="#475569", lw=1.0), fontsize=8.5, ha="center")
-    ax1.annotate(r"Strict gap $\Delta > 0.145$", xy=(1 + w / 2, primal_vals[1] + 0.20), xytext=(1.55, 4.78),
+    ax1.annotate(rf"Strict gap $\Delta > {gap_fl3:.3f}$", xy=(1 + w / 2, primal_vals[1] + 0.20), xytext=(1.55, 4.78),
                  arrowprops=dict(arrowstyle="->", color="#dc2626", lw=1.1), fontsize=8.8, fontweight="bold", color="#b91c1c", ha="center")
 
     ax1.set_xticks(x)

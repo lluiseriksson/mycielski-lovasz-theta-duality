@@ -80,12 +80,15 @@ def main():
     ]
     audited = [
         "MycielskiTheta49.even_collapse_sos_nonneg",
+        "MycielskiTheta49.even_collapse_matrix_eq_sos_k1",
+        "MycielskiTheta49.even_collapse_matrix_nonneg_k1",
         "MycielskiTheta49.even_collapse_matrix_eq_sos",
         "MycielskiTheta49.even_collapse_matrix_nonneg",
         "MycielskiTheta49.even_collapse_gershgorin_all_t",
         "MycielskiTheta49.sylvester2Pos_sound",
         "MycielskiTheta49.p2_shift_eq_q2_int",
         "MycielskiTheta49.q2_upper_bound_pos_hom",
+        "MycielskiTheta49.q2_lower_bound_neg_hom",
         "MycielskiTheta49.quad12_pos",
     ]
 
@@ -190,6 +193,12 @@ def main():
         f"({fmt_int_mat(X33_i)}).all (fun row => row.all (fun v => 0 ≤ v)) = true := by decide"
     )
     audited.append("MycielskiTheta49.cert_c14_m3_k3_schrijver")
+
+    # 9. C09 Schur Z_sym construction + Bareiss checks for k=1..6, t=3
+    for kv in range(1, 7):
+        nm = f"cert_c09_schur_k{kv}"
+        lines.append(f"theorem {nm} : checkEvenCollapseSchur2x {kv} 3 = true := by decide")
+        audited.append(f"MycielskiTheta49.{nm}")
 
     lines.append("")
     lines.append("end MycielskiTheta49")
