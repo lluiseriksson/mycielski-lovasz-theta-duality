@@ -1,0 +1,31 @@
+import MycielskiTheta49
+
+#print axioms MycielskiTheta49.even_collapse_sos_nonneg
+#print axioms MycielskiTheta49.even_collapse_matrix_eq_sos
+#print axioms MycielskiTheta49.even_collapse_matrix_nonneg
+#print axioms MycielskiTheta49.even_collapse_gershgorin_all_t
+#print axioms MycielskiTheta49.sylvester2Pos_sound
+#print axioms MycielskiTheta49.p2_shift_eq_q2_int
+#print axioms MycielskiTheta49.q2_upper_bound_pos_hom
+#print axioms MycielskiTheta49.quad12_pos
+#print axioms MycielskiTheta49.cert_c01_cubic_t2
+#print axioms MycielskiTheta49.cert_c01_cubic_t3
+#print axioms MycielskiTheta49.cert_c01_cubic_t4
+#print axioms MycielskiTheta49.cert_c01_cubic_t5
+#print axioms MycielskiTheta49.cert_c01_cubic_t6
+#print axioms MycielskiTheta49.cert_c03_r2_t3_sdp
+#print axioms MycielskiTheta49.cert_c05_r3_sextic
+#print axioms MycielskiTheta49.cert_c06_t2_cheb_r2
+#print axioms MycielskiTheta49.cert_c06_t2_cheb_r3
+#print axioms MycielskiTheta49.cert_c06_t2_cheb_r4
+#print axioms MycielskiTheta49.cert_c06_t2_cheb_r5
+#print axioms MycielskiTheta49.cert_c06_t2_cheb_r6
+#print axioms MycielskiTheta49.cert_c06_t2_cheb_r7
+#print axioms MycielskiTheta49.cert_c11_c5_primal
+#print axioms MycielskiTheta49.cert_c11_tc2_bracket
+#print axioms MycielskiTheta49.cert_c12_m3_k2
+#print axioms MycielskiTheta49.cert_c12_m3_k3
+#print axioms MycielskiTheta49.cert_c12_m3_k4
+#print axioms MycielskiTheta49.cert_c12_m3_k5
+#print axioms MycielskiTheta49.cert_c13_m2_c4_schrijver
+#print axioms MycielskiTheta49.cert_c14_m3_k3_schrijver

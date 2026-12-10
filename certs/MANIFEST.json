@@ -1,0 +1,18 @@
+{
+  "C01_r2_cubic_roots.json": "299da7d1aab8e0708f25b4fa15760ea244770d133e825fbfec6521fa6c4675f1",
+  "C02_r2_universal_bounds.json": "866e487551d9a6098c817d5fa972115ff9be24fdb03c336d8e5fdd5c86cffa1f",
+  "C03_r2_sdp_cert_t3.json": "99830e97e1706d679166a9817a054bae54e180409f664f8c709bec2edf752346",
+  "C04_r2_sdp_certs_t4_to_t6.json": "e1b5d274e7d9c7b5149b8579938289ab1923b0b5549bfdb3529362b0d9faac10",
+  "C05_r3_sextic_t3.json": "0fe1334d193facf02e658dd9cf34432b671a1eee036b5ce87f211e22cc5a5683",
+  "C06_critical_t2_cycles.json": "bf6afa8173203cfc58f492a53920abb9b949d08b09bdc14a5e071965fe7fc5a2",
+  "C07_exp_decay_t3_r2_to_r8.json": "e64df6973ff78f113f50dfd10ffc29f0c4a0700046ad4061257e6982ed9e1acf",
+  "C08_exp_decay_t4_to_t6.json": "ff0c49184fc0e36b70417c8c538ece8c9c5a77df8fb73a4823433d83399201f0",
+  "C09_even_collapse_k1_to_k6_t3.json": "521dc24d25ac16fe99a6e5718064de3cc0889d83e81195c28ba42d097761c090",
+  "C10_even_collapse_all_t.json": "2f245975dbea56104f91bfbd48d4d55d39d56f2eb296dbb74166efa3717a6e42",
+  "C11_critical_tc_thresholds.json": "7552d9efdf4312d71d89c6298e39a15bab8a76e2f4297c93d7c73eadeb72fbab",
+  "C12_odd_primal_lifts.json": "13e9a67f6369517bcf0bbc83b608bb32266c85552ce3b02a29f8ce4299bc0344",
+  "C13_primal_schrijver_separation.json": "917bb326bb9aa6169eaebebc884c916a824f7dc1b53ce2c06fc9b448ac564c05",
+  "C14_schrijver_M3_K3.json": "fd402fa3e8b58f4515679153a4d0423ee02a8c81fec70137085a5e6eeea93b92",
+  "C15_arbitrary_graph_lifts.json": "27a9a16f8270efb9a28702e63d5d908675bcaf8816395d825a0e39bfadd1d2dc",
+  "C16_alpha_independent_packings.json": "2e4fcad9dbb76ffbd334f20b314d3220d79359be58aa6d474c0a05e896663216"
+}

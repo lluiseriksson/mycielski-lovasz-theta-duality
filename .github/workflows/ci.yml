@@ -1,0 +1,27 @@
+name: CI Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pytest
+      - run: python scripts/verify_mycielski_theta.py
+      - run: pytest -v tests/test_mycielski_theta.py
+
+  verify-lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - run: cd lean && lake build && lake env lean AuditAxioms.lean
