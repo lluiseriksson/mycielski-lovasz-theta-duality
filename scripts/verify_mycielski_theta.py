@@ -319,7 +319,8 @@ def verify_all(certs_dir: Path = CERTS_DIR) -> dict:
     assert bareiss_verify_frac(Xc5) == c11["M2_K2_pivots"]
     tr5 = sum(Xc5[i][i] for i in range(5))
     sm5 = sum(Xc5[i][j] for i in range(5) for j in range(5))
-    assert Fraction(sm5.numerator * tr5.denominator, sm5.denominator * tr5.numerator) > Fraction(2235, 1000)
+    ratio5 = Fraction(sm5.numerator * tr5.denominator, sm5.denominator * tr5.numerator)
+    assert ratio5 == parse_frac(c11["M2_K2_ratio"]) and ratio5 > Fraction(2235, 1000)
 
     # C12
     c12 = load("C12_odd_primal_lifts.json")
@@ -365,7 +366,8 @@ def verify_all(certs_dir: Path = CERTS_DIR) -> dict:
     assert bareiss_verify_frac(Xc4) == c13["M2_C4_schrijver_pivots"] if "M2_C4_schrijver_pivots" in c13 else bareiss_verify_frac(Xc4) == c13["M2_C4_pivots"]
     trc4 = sum(Xc4[i][i] for i in range(9))
     smc4 = sum(Xc4[i][j] for i in range(9) for j in range(9))
-    assert Fraction(smc4.numerator * trc4.denominator, smc4.denominator * trc4.numerator) > Fraction(4145, 1000)
+    ratioc4 = Fraction(smc4.numerator * trc4.denominator, smc4.denominator * trc4.numerator)
+    assert ratioc4 == parse_frac(c13["M2_C4_schrijver_ratio"]) and ratioc4 > Fraction(4145, 1000)
 
     # C14
     c14 = load("C14_schrijver_M3_K3.json")
@@ -380,7 +382,8 @@ def verify_all(certs_dir: Path = CERTS_DIR) -> dict:
     assert bareiss_verify_frac(X33) == c14["pivots"]
     tr33 = sum(X33[i][i] for i in range(10))
     sm33 = sum(X33[i][j] for i in range(10) for j in range(10))
-    assert Fraction(sm33.numerator * tr33.denominator, sm33.denominator * tr33.numerator) > Fraction(4100, 1000)
+    ratio33 = Fraction(sm33.numerator * tr33.denominator, sm33.denominator * tr33.numerator)
+    assert ratio33 == parse_frac(c14["ratio"]) and ratio33 > Fraction(4100, 1000)
 
     # C15
     c15 = load("C15_arbitrary_graph_lifts.json")

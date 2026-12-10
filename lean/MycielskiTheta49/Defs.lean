@@ -200,9 +200,10 @@ def checkPrimalMatrixInt (adj : List (List Nat)) (X : List (List Int)) (num den 
   let sumX := totalSum X
   lenOk && matEdgeZero adj X && symEqCols 0 X X && (traceX > 0) && (sumX * den > num * traceX) && bareissPosInt X
 
-/-- Structural exact integer check of the full (2k+1)x(2k+1) congruent Z_sym construction
-    from c_{2k-1} = -(k - 1) and x_{00}=x_{01}=-kt/(t-1), x_h=-kt/(2(t-1)),
-    verifying Z_EO * 1_k = 0 and Schur complement positivity for C09/C10. -/
+/-- Scalar row-sum cancellation checks (apexOk, gershOk) for
+    c_{2k-1} = -(k - 1), x_{00}=x_{01}=-kt/(t-1), x_h=-kt/(2(t-1)),
+    paired with the 4x-scaled tridiagonal Schur matrix S_even(k, t) Bareiss PSD check for C09/C10
+    (full (2k+1)x(2k+1) Z_sym Schur reconstruction verified in scripts/verify_mycielski_theta.py). -/
 def checkEvenCollapseSchur2x (k t : Int) : Bool :=
   if (k <= 0) || (t < 3) then false
   else

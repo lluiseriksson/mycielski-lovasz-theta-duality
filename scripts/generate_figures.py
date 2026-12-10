@@ -299,7 +299,7 @@ def make_fig2():
     ax2.axvline(3.0, color="#111827", linestyle="-.", lw=1.2, label=r"Integer regime $t \geq 3$: exact $0$ for all $k$")
     ax2.scatter([3.0], [0.0], s=60, color="#111827", zorder=6)
     ax2.set_xlabel(r"Clique parameter $t$")
-    ax2.set_ylabel(r"Excess above independence bound $\vartheta(M_{2k}(K_t)) - kt$")
+    ax2.set_ylabel(r"Excess above independence bound $\widetilde{\vartheta}_{2k}(t) - kt$")
     ax2.set_title(r"(b) Critical Even-Layer Collapse Thresholds $t_c(2k) \approx 2.414$–$2.451$")
     ax2.set_xlim(1.98, 3.22)
     ax2.set_ylim(-0.02, 0.44)
