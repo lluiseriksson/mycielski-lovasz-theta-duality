@@ -347,7 +347,7 @@ def make_fig3():
         ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.06, lbl_top, ha="center", va="bottom", fontsize=8.5, fontweight="bold")
 
     gap_fl3 = math.floor((primal_vals[1] - primal_vals[0]) * 1000.0) / 1000.0
-    ax1.annotate("Invariant under\n" + r"$\bar{\vartheta}(G)=2$", xy=(0.83, 2.30), xytext=(0.68, 3.05),
+    ax1.annotate("Invariant under\n" + r"$\bar{\vartheta}(G)=2$", xy=(0.83, 2.48), xytext=(0.68, 3.08),
                  arrowprops=dict(arrowstyle="->", color="#475569", lw=1.0), fontsize=8.3, ha="center",
                  bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="none", alpha=0.88))
     ax1.annotate(rf"Strict gap $\Delta > {gap_fl3:.3f}$", xy=(1 + w / 2, primal_vals[1] + 0.20), xytext=(1.55, 4.78),

@@ -254,7 +254,8 @@ Restricting Theorem~\ref{thm:sm-cone}'s dual variables to coupled rank-1 blocks 
   (t - 1) u_{k+1}^2 + w_{k+1}^2 = t(\lambda - 1), \qquad
   u_k u_{k+1} = t + w_k w_{k+1},
 \end{equation}
-with initial data $w_0 = \sqrt{\delta}$, $u_0 = \sqrt{t + \delta}$ ($\delta = \lambda - t > 0$) and apex boundary $w_{r-1} = (-1)^{r-1}\sqrt{t/(\lambda-1)}$, $w_r = (-1)^r\sqrt{t(\lambda-1)}$ (satisfying $w_{r-1}w_r = -t$). Eliminating $u_k, u_{k+1}$ from~\eqref{eq:rank1-step} yields the exact algebraic layer relation
+with initial data $w_0 = \sqrt{\delta}$, $u_0 = \sqrt{t + \delta}$ ($\delta = \lambda - t > 0$) and apex boundary\newline
+$w_{r-1} = (-1)^{r-1}\sqrt{t/(\lambda-1)}$, $w_r = (-1)^r\sqrt{t(\lambda-1)}$ (satisfying $w_{r-1}w_r = -t$). Eliminating $u_k, u_{k+1}$ from~\eqref{eq:rank1-step} yields the exact algebraic layer relation
 \begin{equation}\label{eq:riccati}
   w_{k+1}^2 + 2(t - 1) w_k w_{k+1} + w_k^2
   = 2\delta + \frac{t\delta^2 - \delta(w_k^2 + w_{k+1}^2) - (t - 2)w_k^2 w_{k+1}^2}{t - 1}.
@@ -319,7 +320,8 @@ Under Theorem~\ref{thm:sm-cone}, $(t - 1)$ cancels identically in $Z_{\mathrm{sy
   \end{equation}
   proved for all $k \ge 1, t \ge 2$ in Lean~4.36.0 via\newline
   \texttt{\small even\_collapse\_matrix\_eq\_sos\_k1}, \texttt{\small even\_collapse\_matrix\_eq\_sos},\newline
-  and \texttt{\small even\_collapse\_sos\_nonneg}, with $4S_{\mathrm{even}}(k,t)$ Bareiss checks for $k=1..6, t=3$ (\texttt{\small cert\_c09\_schur\_k1..k6}) and full $(2k+1)\times(2k+1)$ $Z_{\mathrm{sym}}$ Schur reconstruction verified in \texttt{C09}--\texttt{C10}.
+  and \texttt{\small even\_collapse\_sos\_nonneg}, with $4S_{\mathrm{even}}(k,t)$ Bareiss checks for $k=1..6, t=3$\newline
+  (\texttt{\small cert\_c09\_schur\_k1..k6}) and full $(2k+1)\times(2k+1)$ $Z_{\mathrm{sym}}$ Schur reconstruction verified in \texttt{C09}--\texttt{C10}.
 \end{enumerate}
 Since $Z_{\mathrm{OO}} \succeq 0$, $Z_{\mathrm{EO}} \mathbf{1}_k = \mathbf{0}$, $S_{\mathrm{even}}(k,t) \succ 0$, and $Z_{\mathrm{irrep}}(t) \succeq 0$ (strictly $\succ 0$ for all $t \ge 3$ by Taussky's theorem on irreducible diagonally dominant matrices, and explicitly verified in \texttt{C09}), we obtain $B \preceq kt I_{2kt+1}$.
 \end{proof}
