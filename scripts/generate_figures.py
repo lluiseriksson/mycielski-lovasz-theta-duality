@@ -278,7 +278,7 @@ def make_fig2():
     ax1.set_xlabel(r"Mycielski depth $r$")
     ax1.set_ylabel(r"Parity lift $\vartheta(M_r(K_t)) - \lfloor r/2 \rfloor t$")
     ax1.set_title(r"(a) Primal $\vartheta(M_r(K_t))$ Even Collapse vs. Odd Lifts")
-    ax1.set_ylim(-0.08, 1.82)
+    ax1.set_ylim(-0.08, 1.98)
     ax1.legend(loc="upper right", fontsize=8.0, frameon=True)
 
     # Panel (b): Collapse Phase Transition t_c(2k) vs Monotone t in [2.0, 3.2]
@@ -347,8 +347,9 @@ def make_fig3():
         ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.06, lbl_top, ha="center", va="bottom", fontsize=8.5, fontweight="bold")
 
     gap_fl3 = math.floor((primal_vals[1] - primal_vals[0]) * 1000.0) / 1000.0
-    ax1.annotate("Invariant under\n" + r"$\bar{\vartheta}(G)=2$", xy=(0.5, 2.30), xytext=(0.45, 3.15),
-                 arrowprops=dict(arrowstyle="<->", color="#475569", lw=1.0), fontsize=8.5, ha="center")
+    ax1.annotate("Invariant under\n" + r"$\bar{\vartheta}(G)=2$", xy=(0.83, 2.30), xytext=(0.68, 3.05),
+                 arrowprops=dict(arrowstyle="->", color="#475569", lw=1.0), fontsize=8.3, ha="center",
+                 bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="none", alpha=0.88))
     ax1.annotate(rf"Strict gap $\Delta > {gap_fl3:.3f}$", xy=(1 + w / 2, primal_vals[1] + 0.20), xytext=(1.55, 4.78),
                  arrowprops=dict(arrowstyle="->", color="#dc2626", lw=1.1), fontsize=8.8, fontweight="bold", color="#b91c1c", ha="center")
 
